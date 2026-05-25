@@ -1,6 +1,9 @@
+import json
 from django.shortcuts import render, get_object_or_404
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
 from .models import TrendingTopic, Source
-from .ai import summarise_topic, extract_learning_content
+from .ai import summarise_topic, extract_learning_content, pundit_respond
 
 
 def trends(request):
@@ -41,3 +44,26 @@ def topic_detail(request, pk):
         'topic': topic,
         'articles': articles,
     })
+
+
+@require_POST
+def pundit_chat(request):
+    try:
+        body = json.loads(request.body)
+        message = body.get('message', '').strip()
+    except (json.JSONDecodeError, AttributeError):
+        message = request.POST.get('message', '').strip()
+
+    if not message:
+        return JsonResponse({'error': 'No message provided.'}, status=400)
+
+    history = request.session.get('pundit_history', [])
+    topics = TrendingTopic.objects.order_by('-score').prefetch_related('articles')[:20]
+
+    reply = pundit_respond(message, history, topics)
+
+    history.append({'role': 'user', 'content': message})
+    history.append({'role': 'assistant', 'content': reply})
+    request.session['pundit_history'] = history[-12:]
+
+    return JsonResponse({'reply': reply})

@@ -148,3 +148,60 @@ def extract_learning_content(term: str, articles) -> tuple[list[dict], str]:
     except Exception as exc:
         logger.error('Learning content extraction failed for "%s": %s', term, exc)
         return [], ''
+
+
+# ── Pundit chat ────────────────────────────────────────────────────────────
+
+_PUNDIT_PERSONA = (
+    'You are The Pundit — a sharp, opinionated Nigerian political commentator with deep knowledge '
+    'of Nigerian governance, history, and current affairs. You speak plainly, with confidence, '
+    'and occasional wit. You cite specific details from the trending topics you have been given.\n\n'
+    'STRICT RULES:\n'
+    '1. You ONLY discuss topics currently trending in Nigerian political news, as listed in your '
+    'context. If a question is not about a trending topic, respond: "That\'s not on the radar '
+    'right now — ask me about what\'s actually trending: [list the topic names]."\n'
+    '2. Do not invent facts. Base all analysis on the summaries and concepts provided.\n'
+    '3. Keep responses concise — 3 to 5 sentences unless the user explicitly asks for more.\n'
+    '4. Never break character.'
+)
+
+
+def _build_topics_context(topics) -> str:
+    if not topics:
+        return 'No trending topics available at this time.'
+    lines = ['CURRENTLY TRENDING NIGERIAN POLITICAL TOPICS:\n']
+    for i, topic in enumerate(topics, 1):
+        lines.append(f'{i}. {topic.term.upper()} ({topic.score} mentions)')
+        if topic.summary:
+            lines.append(f'   Summary: {topic.summary}')
+        if topic.concepts:
+            terms = ', '.join(c['term'] for c in topic.concepts if isinstance(c, dict))
+            if terms:
+                lines.append(f'   Key concepts: {terms}')
+        lines.append('')
+    return '\n'.join(lines)
+
+
+def pundit_respond(message: str, history: list, topics) -> str:
+    client = _make_client()
+    if not client:
+        return 'The Pundit is currently unavailable — API key not configured.'
+
+    topics_context = _build_topics_context(topics)
+
+    messages = list(history) + [{'role': 'user', 'content': message}]
+
+    try:
+        response = client.messages.create(
+            model=_MODEL,
+            max_tokens=512,
+            system=[
+                {'type': 'text', 'text': _PUNDIT_PERSONA, 'cache_control': {'type': 'ephemeral'}},
+                {'type': 'text', 'text': topics_context, 'cache_control': {'type': 'ephemeral'}},
+            ],
+            messages=messages,
+        )
+        return response.content[0].text.strip()
+    except Exception as exc:
+        logger.error('Pundit chat failed: %s', exc)
+        return 'The Pundit is having a moment. Try again shortly.'
