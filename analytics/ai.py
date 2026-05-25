@@ -161,7 +161,7 @@ _PUNDIT_PERSONA = (
     'context. If a question is not about a trending topic, respond: "That\'s not on the radar '
     'right now — ask me about what\'s actually trending: [list the topic names]."\n'
     '2. Do not invent facts. Base all analysis on the summaries and concepts provided.\n'
-    '3. Keep responses concise — 3 to 5 sentences unless the user explicitly asks for more.\n'
+    '3. Keep responses to 2-3 sentences maximum. Be punchy, not exhaustive.\n'
     '4. Never break character.'
 )
 
@@ -182,17 +182,18 @@ def _build_topics_context(topics) -> str:
     return '\n'.join(lines)
 
 
-def pundit_respond(message: str, history: list, topics) -> str:
+def pundit_stream(message: str, history: list, topics):
+    """Yield text tokens as they arrive from the model."""
     client = _make_client()
     if not client:
-        return 'The Pundit is currently unavailable — API key not configured.'
+        yield 'The Pundit is currently unavailable — API key not configured.'
+        return
 
     topics_context = _build_topics_context(topics)
-
     messages = list(history) + [{'role': 'user', 'content': message}]
 
     try:
-        response = client.messages.create(
+        with client.messages.stream(
             model=_MODEL,
             max_tokens=512,
             system=[
@@ -200,8 +201,9 @@ def pundit_respond(message: str, history: list, topics) -> str:
                 {'type': 'text', 'text': topics_context, 'cache_control': {'type': 'ephemeral'}},
             ],
             messages=messages,
-        )
-        return response.content[0].text.strip()
+        ) as stream:
+            for token in stream.text_stream:
+                yield token
     except Exception as exc:
-        logger.error('Pundit chat failed: %s', exc)
-        return 'The Pundit is having a moment. Try again shortly.'
+        logger.error('Pundit stream failed: %s', exc)
+        yield 'The Pundit is having a moment. Try again shortly.'

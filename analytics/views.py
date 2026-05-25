@@ -1,9 +1,9 @@
 import json
 from django.shortcuts import render, get_object_or_404
-from django.http import JsonResponse
+from django.http import JsonResponse, StreamingHttpResponse
 from django.views.decorators.http import require_POST
 from .models import TrendingTopic, Source
-from .ai import summarise_topic, extract_learning_content, pundit_respond
+from .ai import summarise_topic, extract_learning_content, pundit_stream
 
 
 def trends(request):
@@ -51,19 +51,30 @@ def pundit_chat(request):
     try:
         body = json.loads(request.body)
         message = body.get('message', '').strip()
+        raw_history = body.get('history', [])
     except (json.JSONDecodeError, AttributeError):
-        message = request.POST.get('message', '').strip()
+        return JsonResponse({'error': 'Invalid request.'}, status=400)
 
     if not message:
         return JsonResponse({'error': 'No message provided.'}, status=400)
 
-    history = request.session.get('pundit_history', [])
-    topics = TrendingTopic.objects.order_by('-score').prefetch_related('articles')[:20]
+    history = [
+        {'role': h['role'], 'content': h['content']}
+        for h in raw_history[-12:]
+        if isinstance(h, dict)
+        and h.get('role') in ('user', 'assistant')
+        and h.get('content')
+    ]
 
-    reply = pundit_respond(message, history, topics)
+    topics = TrendingTopic.objects.order_by('-score')[:20]
 
-    history.append({'role': 'user', 'content': message})
-    history.append({'role': 'assistant', 'content': reply})
-    request.session['pundit_history'] = history[-12:]
+    def sse():
+        for token in pundit_stream(message, history, topics):
+            escaped = token.replace('\n', '\\n')
+            yield f'data: {escaped}\n\n'
+        yield 'data: [DONE]\n\n'
 
-    return JsonResponse({'reply': reply})
+    response = StreamingHttpResponse(sse(), content_type='text/event-stream')
+    response['Cache-Control'] = 'no-cache'
+    response['X-Accel-Buffering'] = 'no'
+    return response
