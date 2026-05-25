@@ -108,6 +108,12 @@ def extract_learning_content(term: str, articles) -> tuple[list[str], str]:
             messages=[{'role': 'user', 'content': prompt}],
         )
         raw = response.content[0].text.strip()
+        # strip markdown code fences if present
+        if raw.startswith('```'):
+            raw = raw.split('```', 2)[1]
+            if raw.startswith('json'):
+                raw = raw[4:]
+            raw = raw.strip()
         data = json.loads(raw)
         concepts = [str(c) for c in data.get('concepts', []) if c][:6]
         objective = str(data.get('learning_objective', '')).strip()
