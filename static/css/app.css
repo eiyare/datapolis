@@ -433,19 +433,29 @@ body {
 .concept-list {
   list-style: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.concept-chip {
-  background: rgba(124, 58, 237, .15);
-  border: 1px solid rgba(124, 58, 237, .4);
+.concept-card {
+  background: rgba(124, 58, 237, .08);
+  border: 1px solid rgba(124, 58, 237, .3);
+  border-radius: var(--radius);
+  padding: 14px var(--gap);
+}
+
+.concept-card__term {
+  font-size: .85rem;
+  font-weight: 700;
   color: var(--accent-lt);
-  border-radius: 20px;
-  padding: 5px 14px;
-  font-size: .78rem;
-  font-weight: 500;
   text-transform: capitalize;
+  margin-bottom: 6px;
+}
+
+.concept-card__definition {
+  font-size: .82rem;
+  color: var(--text);
+  line-height: 1.6;
 }
 
 /* ── Learning objective card ── */

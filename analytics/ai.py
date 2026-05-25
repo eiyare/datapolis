@@ -15,19 +15,27 @@ _SUMMARY_SYSTEM = (
 
 _LEARNING_SYSTEM = (
     'You are a political education specialist focused on Nigerian governance and politics. '
-    'Given news articles about a trending topic, extract the underlying political or civic '
-    'concepts at play and distil them into a learning objective. '
-    'Return ONLY a valid JSON object — no markdown, no extra text — in this exact shape:\n'
+    'Given news articles about a trending topic, identify the underlying political or civic '
+    'concepts at play and define each one clearly in plain English, using Nigerian political '
+    'context where relevant. Also write a single learning objective that captures the broader '
+    'insight a reader gains from understanding these concepts together.\n\n'
+    'Return ONLY a valid JSON object with no markdown or code fences, in this exact shape:\n'
     '{\n'
-    '  "concepts": ["concept one", "concept two", ...],\n'
-    '  "learning_objective": "A single sentence starting with an action verb."\n'
-    '}\n'
+    '  "concepts": [\n'
+    '    {"term": "name of concept", "definition": "2-3 sentence plain-English definition '
+    'grounded in Nigerian political context"},\n'
+    '    ...\n'
+    '  ],\n'
+    '  "learning_objective": "One sentence starting with an action verb that describes what '
+    'understanding these concepts together enables the reader to do."\n'
+    '}\n\n'
     'Rules:\n'
-    '- concepts: 4–6 items; name the political/civic/governance idea, not the person or party '
-    '(e.g. "party primary elections", "coalition building", "electoral integrity").\n'
-    '- learning_objective: one sentence, starts with an action verb '
-    '("Understand...", "Explain...", "Analyse...", "Identify..."), describes what the reader '
-    'will be able to do after engaging with this topic.'
+    '- 4–6 concepts; name the political/civic/governance idea, not a person or party '
+    '(e.g. "party primary elections" not "APC primaries").\n'
+    '- Each definition must explain what the concept means, why it matters in Nigerian '
+    'politics, and how it connects to how power is contested or governed.\n'
+    '- learning_objective: one sentence, action verb first '
+    '("Understand...", "Explain...", "Distinguish...", "Identify...").'
 )
 
 
@@ -58,6 +66,15 @@ def _make_client():
         return None
 
 
+def _strip_fences(raw: str) -> str:
+    if raw.startswith('```'):
+        raw = raw.split('```', 2)[1]
+        if raw.startswith('json'):
+            raw = raw[4:]
+        raw = raw.strip()
+    return raw
+
+
 def summarise_topic(term: str, articles) -> str:
     client = _make_client()
     if not client:
@@ -83,8 +100,12 @@ def summarise_topic(term: str, articles) -> str:
         return ''
 
 
-def extract_learning_content(term: str, articles) -> tuple[list[str], str]:
-    """Return (concepts, learning_objective). Both empty on failure."""
+def extract_learning_content(term: str, articles) -> tuple[list[dict], str]:
+    """Return (concepts, learning_objective).
+
+    concepts is a list of {term, definition} dicts.
+    Both empty on failure or missing API key.
+    """
     client = _make_client()
     if not client:
         logger.warning('Anthropic API key not configured — skipping learning content')
@@ -97,27 +118,30 @@ def extract_learning_content(term: str, articles) -> tuple[list[str], str]:
     prompt = (
         f'Topic: {term.title()}\n\n'
         f'Articles:\n' + '\n'.join(lines) +
-        '\n\nExtract the concepts and learning objective.'
+        '\n\nExtract the concepts with definitions and the learning objective.'
     )
 
     try:
         response = client.messages.create(
             model=_MODEL,
-            max_tokens=512,
+            max_tokens=1024,
             system=[{'type': 'text', 'text': _LEARNING_SYSTEM, 'cache_control': {'type': 'ephemeral'}}],
             messages=[{'role': 'user', 'content': prompt}],
         )
-        raw = response.content[0].text.strip()
-        # strip markdown code fences if present
-        if raw.startswith('```'):
-            raw = raw.split('```', 2)[1]
-            if raw.startswith('json'):
-                raw = raw[4:]
-            raw = raw.strip()
+        raw = _strip_fences(response.content[0].text.strip())
         data = json.loads(raw)
-        concepts = [str(c) for c in data.get('concepts', []) if c][:6]
+
+        concepts = []
+        for item in data.get('concepts', [])[:6]:
+            if isinstance(item, dict) and item.get('term') and item.get('definition'):
+                concepts.append({
+                    'term': str(item['term']).strip(),
+                    'definition': str(item['definition']).strip(),
+                })
+
         objective = str(data.get('learning_objective', '')).strip()
         return concepts, objective
+
     except (json.JSONDecodeError, KeyError, TypeError) as exc:
         logger.error('Failed to parse learning content for "%s": %s', term, exc)
         return [], ''
