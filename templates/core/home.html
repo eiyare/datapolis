@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Datapolis — Home{% endblock %}
+{% block nav_home %}bottom-nav__item--active{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1 class="hero__title">Welcome to<br /><strong>Datapolis</strong></h1>
+  <p class="hero__sub">Your data, organised.</p>
+</section>
+
+<section class="card-grid">
+  <div class="card">
+    <div class="card__icon">&#128202;</div>
+    <h2 class="card__title">Analytics</h2>
+    <p class="card__desc">Insights at a glance.</p>
+  </div>
+  <div class="card">
+    <div class="card__icon">&#128274;</div>
+    <h2 class="card__title">Secure</h2>
+    <p class="card__desc">Your data stays yours.</p>
+  </div>
+  <div class="card">
+    <div class="card__icon">&#9889;</div>
+    <h2 class="card__title">Fast</h2>
+    <p class="card__desc">Built for speed.</p>
+  </div>
+</section>
+{% endblock %}
