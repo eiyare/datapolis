@@ -19,6 +19,7 @@ class Source(models.Model):
 class Article(models.Model):
     source = models.ForeignKey(Source, on_delete=models.CASCADE, related_name='articles')
     title = models.CharField(max_length=500)
+    description = models.TextField(blank=True)
     url = models.URLField(unique=True)
     published = models.DateTimeField(null=True, blank=True)
     fetched_at = models.DateTimeField(auto_now_add=True)
@@ -33,6 +34,7 @@ class Article(models.Model):
 class TrendingTopic(models.Model):
     term = models.CharField(max_length=200, unique=True)
     score = models.PositiveIntegerField(default=0)
+    summary = models.TextField(blank=True)
     articles = models.ManyToManyField(Article, blank=True, related_name='topics')
     computed_at = models.DateTimeField(auto_now=True)
 

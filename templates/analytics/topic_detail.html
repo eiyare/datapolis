@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Datapolis — {{ topic.term|title }}{% endblock %}
+{% block nav_analytics %}bottom-nav__item--active{% endblock %}
+
+{% block content %}
+<a href="{% url 'analytics:trends' %}" class="back-link">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+    <polyline points="15 18 9 12 15 6"/>
+  </svg>
+  Trending
+</a>
+
+<section class="topic-hero">
+  <h1 class="topic-hero__term">{{ topic.term|title }}</h1>
+  <p class="topic-hero__meta">{{ topic.score }} mention{{ topic.score|pluralize }} &middot; {{ topic.articles.count }} article{{ topic.articles.count|pluralize }}</p>
+</section>
+
+{% if topic.summary %}
+<section class="gist-card">
+  <p class="gist-card__label">The Gist</p>
+  <p class="gist-card__text">{{ topic.summary }}</p>
+</section>
+{% endif %}
+
+<section class="sources-section">
+  <h2 class="sources-section__title">Articles ({{ articles|length }})</h2>
+  <ul class="article-list">
+    {% for article in articles %}
+    <li class="article-item">
+      <a href="{{ article.url }}" target="_blank" rel="noopener noreferrer" class="article-item__link">
+        <div class="article-item__top">
+          <span class="source-chip source-chip--sm">
+            <span class="source-chip__dot"></span>
+            {{ article.source.name }}
+          </span>
+          {% if article.published %}
+          <span class="article-item__date">{{ article.published|date:"d M" }}</span>
+          {% endif %}
+        </div>
+        <p class="article-item__title">{{ article.title }}</p>
+        {% if article.description %}
+        <p class="article-item__desc">{{ article.description|truncatechars:120 }}</p>
+        {% endif %}
+        <span class="article-item__cta">Read full article ↗</span>
+      </a>
+    </li>
+    {% empty %}
+    <li class="empty-state">
+      <p class="empty-state__msg">No articles linked to this topic yet.</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

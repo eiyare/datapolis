@@ -1,7 +1,9 @@
 import re
 import logging
+import calendar
 from collections import Counter
-from datetime import timedelta
+from datetime import timedelta, timezone as dt_timezone
+from datetime import datetime as dt
 
 import feedparser
 import requests
@@ -102,13 +104,22 @@ def _fetch_feed(source: Source) -> list[Article]:
 
         published = None
         if hasattr(entry, 'published_parsed') and entry.published_parsed:
-            import calendar
             ts = calendar.timegm(entry.published_parsed)
-            published = timezone.datetime.utcfromtimestamp(ts).replace(tzinfo=timezone.utc)
+            published = dt.utcfromtimestamp(ts).replace(tzinfo=dt_timezone.utc)
+
+        description = ''
+        for field in ('summary', 'description', 'content'):
+            raw = entry.get(field, '')
+            if isinstance(raw, list):
+                raw = raw[0].get('value', '') if raw else ''
+            if raw:
+                # strip HTML tags from RSS summaries
+                description = re.sub(r'<[^>]+>', '', raw).strip()[:800]
+                break
 
         article, created = Article.objects.get_or_create(
             url=link,
-            defaults={'source': source, 'title': title, 'published': published},
+            defaults={'source': source, 'title': title, 'published': published, 'description': description},
         )
         if created:
             saved.append(article)

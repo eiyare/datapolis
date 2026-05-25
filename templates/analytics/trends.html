@@ -15,15 +15,17 @@
 {% if topics %}
 <ol class="trend-list">
   {% for topic in topics %}
-  <li class="trend-item">
-    <span class="trend-item__rank">{{ forloop.counter }}</span>
-    <div class="trend-item__body">
-      <span class="trend-item__term">{{ topic.term|title }}</span>
-      <span class="trend-item__score">{{ topic.score }} mention{{ topic.score|pluralize }}</span>
-    </div>
-    <div class="trend-item__bar">
-      <div class="trend-item__fill" style="width: {{ topic.score|floatformat:0 }}%"></div>
-    </div>
+  <li>
+    <a href="{% url 'analytics:topic_detail' topic.pk %}" class="trend-item">
+      <span class="trend-item__rank">{{ forloop.counter }}</span>
+      <div class="trend-item__body">
+        <span class="trend-item__term">{{ topic.term|title }}</span>
+        <span class="trend-item__score">{{ topic.score }} mention{{ topic.score|pluralize }}</span>
+      </div>
+      <div class="trend-item__bar">
+        <div class="trend-item__fill" style="width: {{ topic.score|floatformat:0 }}%"></div>
+      </div>
+    </a>
   </li>
   {% endfor %}
 </ol>

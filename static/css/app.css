@@ -199,7 +199,13 @@ body {
   grid-template-columns: 28px 1fr;
   grid-template-rows: auto auto;
   column-gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .15s, transform .1s;
 }
+
+.trend-item:active { transform: scale(.98); }
+.trend-item:hover { border-color: var(--accent); }
 
 .trend-item__rank {
   grid-row: 1 / 3;
@@ -293,6 +299,107 @@ body {
   border-radius: 50%;
   background: var(--accent-lt);
   flex-shrink: 0;
+}
+
+/* ── Back link ── */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-lt);
+  text-decoration: none;
+  font-size: .85rem;
+  font-weight: 500;
+  margin-bottom: 16px;
+  margin-top: 8px;
+}
+
+/* ── Topic hero ── */
+.topic-hero { margin-bottom: 20px; }
+.topic-hero__term { font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+.topic-hero__meta { color: var(--muted); font-size: .8rem; margin-top: 6px; }
+
+/* ── Gist card ── */
+.gist-card {
+  background: linear-gradient(135deg, #1e1240 0%, var(--surface2) 100%);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px var(--gap);
+  margin-bottom: 24px;
+}
+
+.gist-card__label {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--accent-lt);
+  margin-bottom: 10px;
+}
+
+.gist-card__text {
+  font-size: .95rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* ── Article list ── */
+.article-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.article-item__link {
+  display: block;
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid rgba(255,255,255,.06);
+  padding: 14px var(--gap);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .15s;
+}
+
+.article-item__link:hover { border-color: var(--accent); }
+.article-item__link:active { opacity: .85; }
+
+.article-item__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.article-item__date {
+  font-size: .72rem;
+  color: var(--muted);
+}
+
+.source-chip--sm {
+  padding: 2px 8px;
+  font-size: .68rem;
+}
+
+.article-item__title {
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+.article-item__desc {
+  font-size: .78rem;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.article-item__cta {
+  font-size: .72rem;
+  color: var(--accent-lt);
+  font-weight: 500;
 }
 
 /* ── Utility ── */
