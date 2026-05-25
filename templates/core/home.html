@@ -15,6 +15,25 @@
   <p class="home-hero__sub">Tracking what's being said, who's saying it, and what it means.</p>
 </div>
 
+<div class="visitor-strip">
+  <div class="visitor-strip__active">
+    <span class="visitor-dot"></span>
+    <span class="visitor-strip__count">{{ active_visitors }}</span>
+    <span class="visitor-strip__label">reading now</span>
+  </div>
+  <div class="visitor-strip__divider"></div>
+  <div class="visitor-strip__total">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+    <span class="visitor-strip__count">{{ total_visitors }}</span>
+    <span class="visitor-strip__label">total visitors</span>
+  </div>
+</div>
+
 <div class="stat-row">
   <div class="stat-pill">
     <span class="stat-pill__value">{{ source_count }}</span>
