@@ -1,5 +1,4 @@
 import logging
-from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
@@ -14,10 +13,15 @@ _SYSTEM = (
 )
 
 
+def _get_api_key() -> str:
+    from core.models import SiteConfiguration
+    return SiteConfiguration.get().anthropic_api_key or ''
+
+
 def summarise_topic(term: str, articles) -> str:
-    api_key = getattr(settings, 'ANTHROPIC_API_KEY', None)
+    api_key = _get_api_key()
     if not api_key:
-        logger.warning('ANTHROPIC_API_KEY not set — skipping AI summary')
+        logger.warning('Anthropic API key not configured — skipping AI summary')
         return ''
 
     try:

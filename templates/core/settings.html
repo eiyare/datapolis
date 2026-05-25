@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Datapolis — Settings{% endblock %}
+{% block nav_settings %}bottom-nav__item--active{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1 class="page-header__title">Settings</h1>
+  <p class="page-header__sub">Site-wide configuration</p>
+</section>
+
+{% if messages %}
+{% for message in messages %}
+<div class="toast toast--{{ message.tags }}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+
+<form method="post" class="settings-form">
+  {% csrf_token %}
+
+  <fieldset class="settings-group">
+    <legend class="settings-group__legend">AI Integration</legend>
+
+    <div class="field">
+      <label class="field__label" for="{{ form.anthropic_api_key.id_for_label }}">
+        {{ form.anthropic_api_key.label }}
+      </label>
+      {{ form.anthropic_api_key }}
+      {% if form.anthropic_api_key.help_text %}
+      <p class="field__help">{{ form.anthropic_api_key.help_text }}</p>
+      {% endif %}
+      {% if form.anthropic_api_key.errors %}
+      <p class="field__error">{{ form.anthropic_api_key.errors|join:", " }}</p>
+      {% endif %}
+    </div>
+  </fieldset>
+
+  <button type="submit" class="btn-primary">Save Settings</button>
+</form>
+{% endblock %}
