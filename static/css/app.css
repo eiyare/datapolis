@@ -418,6 +418,68 @@ body {
   color: var(--text);
 }
 
+/* ── Key concepts ── */
+.concepts-section { margin: 20px 0; }
+
+.concepts-section__title {
+  font-size: .8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.concept-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.concept-chip {
+  background: rgba(124, 58, 237, .15);
+  border: 1px solid rgba(124, 58, 237, .4);
+  color: var(--accent-lt);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: .78rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+/* ── Learning objective card ── */
+.learning-card {
+  margin-top: 28px;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #0f2a1a 0%, #0d1f2d 100%);
+  border: 1px solid #16a34a;
+  border-radius: var(--radius);
+  padding: 20px var(--gap);
+  text-align: center;
+}
+
+.learning-card__icon {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.learning-card__label {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: #4ade80;
+  margin-bottom: 10px;
+}
+
+.learning-card__text {
+  font-size: .95rem;
+  line-height: 1.6;
+  color: var(--text);
+  font-style: italic;
+}
+
 /* ── Article list ── */
 .article-list {
   list-style: none;

@@ -35,6 +35,8 @@ class TrendingTopic(models.Model):
     term = models.CharField(max_length=200, unique=True)
     score = models.PositiveIntegerField(default=0)
     summary = models.TextField(blank=True)
+    concepts = models.JSONField(default=list, blank=True)
+    learning_objective = models.TextField(blank=True)
     articles = models.ManyToManyField(Article, blank=True, related_name='topics')
     computed_at = models.DateTimeField(auto_now=True)
 
