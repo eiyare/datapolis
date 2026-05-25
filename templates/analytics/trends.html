@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Datapolis — Trending{% endblock %}
+{% block nav_analytics %}bottom-nav__item--active{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1 class="page-header__title">Trending</h1>
+  <p class="page-header__sub">Nigerian political discourse right now</p>
+  {% if computed_at %}
+  <p class="page-header__meta">Updated {{ computed_at|timesince }} ago</p>
+  {% endif %}
+</section>
+
+{% if topics %}
+<ol class="trend-list">
+  {% for topic in topics %}
+  <li class="trend-item">
+    <span class="trend-item__rank">{{ forloop.counter }}</span>
+    <div class="trend-item__body">
+      <span class="trend-item__term">{{ topic.term|title }}</span>
+      <span class="trend-item__score">{{ topic.score }} mention{{ topic.score|pluralize }}</span>
+    </div>
+    <div class="trend-item__bar">
+      <div class="trend-item__fill" style="width: {{ topic.score|floatformat:0 }}%"></div>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<div class="empty-state">
+  <div class="empty-state__icon">&#128202;</div>
+  <p class="empty-state__msg">No trends yet.</p>
+  <p class="empty-state__hint">Run <code>python manage.py fetch_trends</code> to populate.</p>
+</div>
+{% endif %}
+
+<section class="sources-section">
+  <h2 class="sources-section__title">Sources ({{ sources|length }})</h2>
+  <ul class="source-list">
+    {% for source in sources %}
+    <li class="source-chip">
+      <span class="source-chip__dot"></span>
+      {{ source.name }}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -175,6 +175,126 @@ body {
   color: var(--accent-lt);
 }
 
+/* ── Page header ── */
+.page-header { padding: 24px 0 16px; }
+.page-header__title { font-size: 1.6rem; font-weight: 700; }
+.page-header__sub { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+.page-header__meta { color: var(--muted); font-size: .75rem; margin-top: 4px; }
+
+/* ── Trend list ── */
+.trend-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.trend-item {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid rgba(255,255,255,.06);
+  padding: 12px var(--gap);
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+}
+
+.trend-item__rank {
+  grid-row: 1 / 3;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent-lt);
+  display: flex;
+  align-items: center;
+}
+
+.trend-item__body {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.trend-item__term {
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+.trend-item__score {
+  font-size: .72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.trend-item__bar {
+  margin-top: 6px;
+  height: 3px;
+  background: rgba(255,255,255,.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.trend-item__fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  max-width: 100%;
+}
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center;
+  padding: 48px var(--gap);
+  color: var(--muted);
+}
+.empty-state__icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state__msg { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+.empty-state__hint { font-size: .8rem; }
+.empty-state__hint code {
+  background: var(--surface2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: .78rem;
+}
+
+/* ── Sources section ── */
+.sources-section { margin-top: 28px; padding-bottom: 8px; }
+.sources-section__title {
+  font-size: .8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.source-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.source-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface2);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: .75rem;
+}
+
+.source-chip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-lt);
+  flex-shrink: 0;
+}
+
 /* ── Utility ── */
 @media (min-width: 481px) {
   .app-shell {

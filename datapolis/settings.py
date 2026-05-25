@@ -38,7 +38,75 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'core',
+    'analytics',
 ]
+
+# ── Analytics: Nigerian political news & punditry sources ──────────────────
+ANALYTICS_SOURCES = [
+    {
+        'name': 'Punch Nigeria',
+        'url': 'https://punchng.com',
+        'rss': 'https://punchng.com/feed/',
+        'tags': ['news', 'politics'],
+    },
+    {
+        'name': 'Vanguard',
+        'url': 'https://www.vanguardngr.com',
+        'rss': 'https://www.vanguardngr.com/feed/',
+        'tags': ['news', 'politics'],
+    },
+    {
+        'name': 'Premium Times',
+        'url': 'https://www.premiumtimesng.com',
+        'rss': 'https://www.premiumtimesng.com/feed/',
+        'tags': ['news', 'investigative'],
+    },
+    {
+        'name': 'The Nation',
+        'url': 'https://thenationonlineng.net',
+        'rss': 'https://thenationonlineng.net/feed/',
+        'tags': ['news', 'politics'],
+    },
+    {
+        'name': 'Daily Trust',
+        'url': 'https://dailytrust.com',
+        'rss': 'https://dailytrust.com/feed/',
+        'tags': ['news', 'north'],
+    },
+    {
+        'name': 'Sahara Reporters',
+        'url': 'https://saharareporters.com',
+        'rss': 'https://saharareporters.com/rss.xml',
+        'tags': ['punditry', 'investigative'],
+    },
+    {
+        'name': 'Guardian Nigeria',
+        'url': 'https://guardian.ng',
+        'rss': 'https://guardian.ng/feed/',
+        'tags': ['news', 'politics'],
+    },
+    {
+        'name': 'ThisDay Live',
+        'url': 'https://www.thisdaylive.com',
+        'rss': 'https://www.thisdaylive.com/index.php/feed/',
+        'tags': ['news', 'politics'],
+    },
+    {
+        'name': 'Channels TV',
+        'url': 'https://www.channelstv.com',
+        'rss': 'https://www.channelstv.com/feed/',
+        'tags': ['broadcast', 'politics'],
+    },
+    {
+        'name': 'BusinessDay',
+        'url': 'https://businessday.ng',
+        'rss': 'https://businessday.ng/feed/',
+        'tags': ['business', 'politics'],
+    },
+]
+
+ANALYTICS_FETCH_WINDOW_HOURS = 24   # rolling window for trend computation
+ANALYTICS_TOP_N_TRENDS = 20         # how many trending topics to surface
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
